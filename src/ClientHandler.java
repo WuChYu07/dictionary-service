@@ -4,8 +4,6 @@ import java.util.*;
 
 /**
  * Client Handler for processing client requests in a separate thread
- * Author: [ChengYuan Wu]
- * Student ID: [1733129]
  */
 public class ClientHandler implements Runnable {
     Socket client ;
@@ -71,6 +69,7 @@ public class ClientHandler implements Runnable {
                 catch( ArrayIndexOutOfBoundsException e ){
                     out.println("Error: Incomplete command parameters.") ;
                     serverGUI.log("[Thread-" + threadId + "]" + " Failed to execute: " + command + " due to incomplete parameters.") ;
+                    continue ;
                 }
                 
                 out.println(response);

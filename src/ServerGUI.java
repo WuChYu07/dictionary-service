@@ -11,8 +11,6 @@ import java.util.ArrayList;
 
 /**
  * Dictionary Server with GUI Dashboard
- * Author: [ChengYuan Wu]
- * Student ID: [1733129]
  */
 public class ServerGUI extends JFrame {
     private JTextArea logArea ;

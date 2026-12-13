@@ -4,8 +4,6 @@ import java.util.concurrent.locks.ReentrantReadWriteLock;
 
 /**
  * Dictionary Manager for handling dictionary operations with logging support
- * Author: [ChengYuan Wu]
- * Student ID: [1733129]
  */
 public class DictionaryManager {
     private final ReentrantReadWriteLock rwLock = new ReentrantReadWriteLock();
@@ -184,6 +182,9 @@ public class DictionaryManager {
             else{
                 return "Error: Word not found. No action taken." ;
             } // else
+        }
+        catch(NumberFormatException nfe){
+            return "Error: Invalid sleep duration." + nfe.getMessage() ;
         }
         catch(InterruptedException ie){
             return "Error: Thread interrupted." + ie.getMessage() ;

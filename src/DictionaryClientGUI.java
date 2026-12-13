@@ -12,8 +12,6 @@ import java.io.* ;
  * You need to integrate this with your socket communication and
  * protocol implementation.
  *
- * @author [ChengYuan Wu]
- * Student ID: [1733129]
  */
 public class DictionaryClientGUI extends JFrame {
 

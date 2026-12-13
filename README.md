@@ -1,6 +1,6 @@
 # Dictionary Service — Multithreaded Client/Server (Java Sockets)
 
-Assignment for COMP90015 Distributed Systems, University of Melbourne.
+A university distributed systems project.
 
 A concurrent dictionary lookup/edit system built on raw TCP sockets. Multiple
 clients connect to a single server and issue SEARCH / ADD / REMOVE / UPDATE /
