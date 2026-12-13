@@ -41,8 +41,3 @@ access behaviour (interleaving reads/writes from multiple clients).
 ## Data format
 
 `data/dict.txt` — one entry per line: `word:meaning1|meaning2|...`
-
-## Full report
-
-See `docs/Report.pdf` for the full write-up: protocol design, concurrency
-model, and testing approach.
