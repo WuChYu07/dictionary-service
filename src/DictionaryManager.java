@@ -43,7 +43,7 @@ public class DictionaryManager {
             return Arrays.asList("Thread interrupted: " + ie.getMessage()) ;
         }
         catch(NumberFormatException nfe){
-            return Arrays.asList("Invalid sleep duration: " + nfe.getMessage()) ;
+            return Arrays.asList("Error: Invalid sleep duration. " + nfe.getMessage()) ;
         }
         finally{
             rwLock.readLock().unlock();
@@ -75,10 +75,10 @@ public class DictionaryManager {
             } // else
         }
         catch(NumberFormatException nfe){
-            return "Error: Invalid sleep duration." + nfe.getMessage() ;
+            return "Error: Invalid sleep duration. " + nfe.getMessage() ;
         }
         catch(InterruptedException ie){
-            return "Error: Thread interrupted." + ie.getMessage() ;
+            return "Error: Thread interrupted. " + ie.getMessage() ;
         }
         finally {
             rwLock.writeLock().unlock() ;
@@ -106,10 +106,10 @@ public class DictionaryManager {
             } // else
         }
         catch(NumberFormatException nfe){
-            return "Error: Invalid sleep duration." + nfe.getMessage() ;
+            return "Error: Invalid sleep duration. " + nfe.getMessage() ;
         }
         catch(InterruptedException ie){
-            return "Error: Thread interrupted." + ie.getMessage() ;
+            return "Error: Thread interrupted. " + ie.getMessage() ;
         }
         finally {
             rwLock.writeLock().unlock() ;
@@ -143,10 +143,10 @@ public class DictionaryManager {
             } // else
         }
         catch(NumberFormatException nfe){
-            return "Error: Invalid sleep duration." + nfe.getMessage() ;
+            return "Error: Invalid sleep duration. " + nfe.getMessage() ;
         }
         catch(InterruptedException ie){
-            return "Error: Thread interrupted." + ie.getMessage() ;
+            return "Error: Thread interrupted. " + ie.getMessage() ;
         }
         finally {
             rwLock.writeLock().unlock() ;
@@ -184,10 +184,10 @@ public class DictionaryManager {
             } // else
         }
         catch(NumberFormatException nfe){
-            return "Error: Invalid sleep duration." + nfe.getMessage() ;
+            return "Error: Invalid sleep duration. " + nfe.getMessage() ;
         }
         catch(InterruptedException ie){
-            return "Error: Thread interrupted." + ie.getMessage() ;
+            return "Error: Thread interrupted. " + ie.getMessage() ;
         }
         finally {
             rwLock.writeLock().unlock() ;

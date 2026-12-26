@@ -40,13 +40,14 @@ access behaviour (interleaving reads/writes from multiple clients).
 
 ## Data format
 
-`data/dict.txt` — one entry per line: `word:meaning1|meaning2|...`
+`data/dict.txt` — one entry per line: `word:meaning1|meaning2|...`. Because `:`
+and `|` are separators, they cannot appear inside a word or a meaning.
 
 ## Run
 
 ```bash
 javac -d out src/*.java
-java -cp out ServerGUI 5000 data/dict.txt
+java -cp out ServerGUI 5000 data/dict.txt           # then click "Start Server"
 java -cp out DictionaryClientGUI localhost 5000 0   # in a second terminal
 ```
 

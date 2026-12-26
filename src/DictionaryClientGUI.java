@@ -7,11 +7,9 @@ import java.net.* ;
 import java.io.* ;
 
 /**
- * ~ Dictionary Client GUI Skeleton ~
- * This is a basic GUI for the Dictionary Client.
- * You need to integrate this with your socket communication and
- * protocol implementation.
- *
+ * Dictionary Client GUI
+ * The window layout started from a skeleton provided in the course.
+ * Each button sends one line to the server and waits for one line back.
  */
 public class DictionaryClientGUI extends JFrame {
 
@@ -226,7 +224,7 @@ public class DictionaryClientGUI extends JFrame {
         return panel;
     }
 
-    // Methods to be implemented by you
+    // Communication with the server
 
     public void connectToServer(String serverAddress, int serverPort) {
         try{
@@ -234,9 +232,10 @@ public class DictionaryClientGUI extends JFrame {
             in = new BufferedReader(new InputStreamReader(socket.getInputStream())) ;
             out = new PrintWriter(socket.getOutputStream(), true) ;
             setConnectionStatus(true) ;
-            displayResult("Successfully connected to " + serverAddress + ":" + serverPort + "sleep duration: " + sleepDuration + "ms") ;
+            displayResult("Successfully connected to " + serverAddress + ":" + serverPort + ", sleep duration: " + sleepDuration + "ms") ;
         }
         catch( IOException ioe ){
+            setConnectionStatus(false) ;
             displayResult("Error: Unable to connect to server. " + ioe.getMessage()) ;
         }
         
@@ -258,8 +257,32 @@ public class DictionaryClientGUI extends JFrame {
     }
 
     /**
+     * Send one command line and return the reply.
+     * Returns null, after disconnecting, if the server closed the connection.
+     */
+    private String sendRequest(String command) throws IOException {
+        out.println(command) ;
+        String response = in.readLine() ;
+        if( response == null ){
+            displayResult("Error: Server closed the connection.") ;
+            disconnect() ;
+        } // if
+        return response ;
+    }
+
+    /**
+     * ':' and '|' separate the fields of the protocol, so they cannot be typed in a field
+     */
+    private boolean hasSeparator(String text) {
+        if( text.contains(":") || text.contains("|") ){
+            displayResult("Error: ':' and '|' cannot be used in words or meanings.") ;
+            return true ;
+        } // if
+        return false ;
+    }
+
+    /**
      * Search for a word in the dictionary
-     * You need to implement this
      */
     private void searchWord() {
         String word = wordField.getText().trim();
@@ -267,21 +290,15 @@ public class DictionaryClientGUI extends JFrame {
             displayResult("Error: Please enter a word to search.");
             return;
         }
+        if( hasSeparator(word) ) return ;
 
-        // TODO: Implement socket communication to server
-        displayResult("Searching functionality for word: " + word);
+        displayResult("Searching for: " + word);
         
         try {
-            out.println("SEARCH:" + word + ":" + sleepDuration) ;
-            String response = in.readLine();
-            if( response == null ){
-                displayResult("Error: Server closed the connection.");
-                setConnectionStatus(false) ;
-                disconnect() ;
-                return ;
-            } // if
+            String response = sendRequest("SEARCH:" + word + ":" + sleepDuration) ;
+            if( response == null ) return ;
 
-            if( !response.equals("Word not found in dictionary.")){
+            if( !response.equals("Word not found in dictionary.") && !response.startsWith("Error:") ){
                 String[] meanings = response.split("\\|") ;
                 StringBuilder sb = new StringBuilder() ;
                 sb.append( "\nMeanings for " + word + ":\n" ) ;
@@ -291,14 +308,13 @@ public class DictionaryClientGUI extends JFrame {
                 displayResult(sb.toString());
             } // if
             else {
-                // Word not found
+                // Word not found or rejected
                 displayResult("Server response: " + response);
             } // else
             
         } 
         catch (IOException ioe) {
             displayResult("Error: I/O error while communicating with server. " + ioe.getMessage()) ;
-            setConnectionStatus(false) ;
             disconnect() ;
         }
         
@@ -307,96 +323,86 @@ public class DictionaryClientGUI extends JFrame {
 
     /**
      * Add a new word with meanings to the dictionary
-     * You need to implement this
      */
     private void addWord(String word, String meanings) {
         if (word.trim().isEmpty() || meanings.trim().isEmpty()) {
             displayResult("Error: Both word and meaning(s) are required.");
             return;
         }
+        // One meaning per line, or several on one line separated by |
+        meanings = meanings.trim().replaceAll("\\s*\\R\\s*", "|") ;
+        if( hasSeparator(word) || hasSeparator(meanings.replace("|", "")) ) return ;
 
-        // TODO: Implement socket communication to server
-        displayResult("Adding word functionality for: " + word);
+        displayResult("Adding word: " + word);
         try{
-            out.println("ADD:" + word + ":" + meanings + ":" + sleepDuration) ;
-            String response = in.readLine();
-            displayResult("Server response: " + response) ;
+            String response = sendRequest("ADD:" + word + ":" + meanings + ":" + sleepDuration) ;
+            if( response != null ) displayResult("Server response: " + response) ;
         } 
         catch (IOException ioe) {
             displayResult("Error: I/O error while communicating with server. " + ioe.getMessage()) ;
-            setConnectionStatus(false) ;
             disconnect() ;
         }
     }
 
     /**
      * Remove a word from the dictionary
-     * You need to implement this
      */
     private void removeWord(String word) {
         if (word.trim().isEmpty()) {
             displayResult("Error: Please enter a word to remove.");
             return;
         }
+        if( hasSeparator(word) ) return ;
 
-        // TODO: Implement socket communication to server
-        displayResult("Removing word functionality for: " + word);
+        displayResult("Removing word: " + word);
         try{
-            out.println("REMOVE:" + word + ":" + sleepDuration) ;
-            String response = in.readLine();
-            displayResult("Server response: " + response) ;
+            String response = sendRequest("REMOVE:" + word + ":" + sleepDuration) ;
+            if( response != null ) displayResult("Server response: " + response) ;
         } 
         catch (IOException ioe) {
             displayResult("Error: I/O error while communicating with server. " + ioe.getMessage()) ;
-            setConnectionStatus(false) ;
             disconnect() ;
         }
     }
 
     /**
      * Add a new meaning to an existing word
-     * You need to implement this
      */
     private void addMeaning(String word, String newMeaning) {
         if (word.trim().isEmpty() || newMeaning.trim().isEmpty()) {
             displayResult("Error: Both word and new meaning are required.");
             return;
         }
+        if( hasSeparator(word) || hasSeparator(newMeaning) ) return ;
 
-        // TODO: Implement socket communication to server
-        displayResult("Adding meaning functionality for: " + word);
+        displayResult("Adding a meaning to: " + word);
         try{
-            out.println("ADDMEANING:" + word + ":" + newMeaning + ":" + sleepDuration) ;
-            String response = in.readLine();
-            displayResult("Server response: " + response) ;
+            String response = sendRequest("ADDMEANING:" + word + ":" + newMeaning + ":" + sleepDuration) ;
+            if( response != null ) displayResult("Server response: " + response) ;
         } 
         catch (IOException ioe) {
             displayResult("Error: I/O error while communicating with server. " + ioe.getMessage()) ;
-            setConnectionStatus(false) ;
             disconnect() ;
         }
     }
 
     /**
      * Update an existing meaning of a word
-     * You need to implement this
      */
     private void updateMeaning(String word, String existingMeaning, String newMeaning) {
         if (word.trim().isEmpty() || existingMeaning.trim().isEmpty() || newMeaning.trim().isEmpty()) {
             displayResult("Error: Word, existing meaning, and new meaning are all required.");
             return;
         }
+        if( hasSeparator(word) || hasSeparator(existingMeaning) || hasSeparator(newMeaning) ) return ;
 
-        // TODO: Implement socket communication to server
-        displayResult("Updating meaning functionality for: " + word);
+        displayResult("Updating a meaning of: " + word);
         try{
-            out.println("UPDATE:" + word + ":" + existingMeaning + ":" + newMeaning + ":" + sleepDuration) ;
-            String response = in.readLine();
-            displayResult("Server response: " + response) ;
+            String response = sendRequest("UPDATE:" + word + ":" + existingMeaning + ":" + newMeaning + ":" + sleepDuration) ;
+            if( response != null ) displayResult("Server response: " + response) ;
         } 
         catch (IOException ioe) {
             displayResult("Error: I/O error while communicating with server. " + ioe.getMessage()) ;
-            setConnectionStatus(false) ;
             disconnect() ;
         }
     }
@@ -411,7 +417,6 @@ public class DictionaryClientGUI extends JFrame {
 
     /**
      * Update connection status
-     * You should call this method when connection status changes
      */
     public void setConnectionStatus(boolean connected) {
         this.isConnected = connected;
@@ -431,15 +436,9 @@ public class DictionaryClientGUI extends JFrame {
         updateMeaningButton.setEnabled(connected);
     }
 
-    /**
-     * Main method for testing GUI
-     * You should modify this to include command line argument parsing
-     */
     public static void main(String[] args) {
-        // TODO: Parse command line arguments
-        // Expected: java DictionaryClient.jar <server-address> <server-port> <sleep-duration>
         if (args.length < 3) {
-            System.out.println("Usage: java -jar DictionaryClient.jar <addr> <port> <sleep-duration>");
+            System.out.println("Usage: java -cp out DictionaryClientGUI <addr> <port> <sleep-duration>");
             return;
         } // if
 
@@ -473,7 +472,6 @@ public class DictionaryClientGUI extends JFrame {
                 DictionaryClientGUI gui = new DictionaryClientGUI();
                 gui.setVisible(true);
 
-                // TODO: Initialize socket connection here
                 gui.sleepDuration = sleepDuration ;
                 gui.connectToServer(address, port) ;
             }

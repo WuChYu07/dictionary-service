@@ -6,8 +6,8 @@ import java.io.*;
 import java.awt.event.ActionListener;
 import java.awt.event.ActionEvent;
 import java.util.concurrent.atomic.AtomicInteger;
-import java.util.List;
-import java.util.ArrayList;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Dictionary Server with GUI Dashboard
@@ -17,12 +17,14 @@ public class ServerGUI extends JFrame {
     private JLabel connectionLabel ;
     private JButton startStopButton ;
     
-    private ServerSocket serverSocket ;
-    private boolean isRunning = false ;
+    // Set by the server thread, read by the GUI thread
+    private volatile ServerSocket serverSocket ;
+    private volatile boolean isRunning = false ;
     private AtomicInteger activeConnections = new AtomicInteger(0) ;
     private DictionaryManager dm ;
 
-    private List<Socket> clientSockets = new ArrayList<>();
+    // Changed by the server thread, the client threads and the GUI thread
+    private final Set<Socket> clientSockets = ConcurrentHashMap.newKeySet() ;
 
     public ServerGUI(int port, String filePath){
         this.dm = new DictionaryManager(filePath, this) ;
@@ -161,6 +163,10 @@ public class ServerGUI extends JFrame {
         });
     }
 
+    public void removeClient( Socket client ){
+        clientSockets.remove(client) ;
+    }
+
     public void updateConnectionCount( int count ){
         int currentCount = activeConnections.addAndGet(count) ;
         SwingUtilities.invokeLater(new Runnable() {
@@ -173,7 +179,7 @@ public class ServerGUI extends JFrame {
 
     public static void main(String[] args){
         if( args.length != 2 ) {
-            System.out.println("Usage: java -jar DictionaryServer.jar <port> <file>") ;
+            System.out.println("Usage: java -cp out ServerGUI <port> <file>") ;
             return ;
         } // if
 

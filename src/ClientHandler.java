@@ -18,18 +18,17 @@ public class ClientHandler implements Runnable {
 
     @Override
     public void run() {
+        serverGUI.updateConnectionCount(1) ;
         try(
             BufferedReader in = new BufferedReader(new InputStreamReader(client.getInputStream())) ;
             PrintWriter out = new PrintWriter(client.getOutputStream(), true) ;
         )
         {
-            serverGUI.updateConnectionCount(1) ;
-
             String inputLine ;
             while ((inputLine = in.readLine()) != null) {
                 String[] parts = inputLine.split(":") ;
                 long threadId = Thread.currentThread().getId();
-                if( parts.length < 3 ){
+                if( parts.length < 3 || hasEmptyPart(parts) ){
                     out.println("Error: Invalid command format.") ;
                     serverGUI.log("[Thread-" + threadId + "]" + " Received incomplete command: " + inputLine);
                     continue ;
@@ -54,12 +53,18 @@ public class ClientHandler implements Runnable {
                             serverGUI.log("[Thread-" + threadId + "]" + " Executed: " + command + " for word: " + parts[1]) ;
                             break ;
                         case "UPDATE":
-                            serverGUI.log("Processing ADDMEANING for " + parts[1] + " (Delayed " + parts[3] + "ms)");
+                            if( parts[3].contains("|") ){
+                                response = "Error: '|' is only for separating meanings in ADD." ;
+                                break ;
+                            } // if
                             response = dm.updateMeaning(parts[1].trim(), parts[2].trim(), parts[3].trim(), parts[4].trim()) ;
-                            serverGUI.log("Completed ADDMEANING for " + parts[1]);
                             serverGUI.log("[Thread-" + threadId + "]" + " Executed: " + command + " for word: " + parts[1]) ;
                             break ;
                         case "ADDMEANING":
+                            if( parts[2].contains("|") ){
+                                response = "Error: '|' is only for separating meanings in ADD." ;
+                                break ;
+                            } // if
                             response = dm.addAdditionalMeanings(parts[1].trim(), parts[2].trim(), parts[3].trim()) ;
                             serverGUI.log("[Thread-" + threadId + "]" + " Executed: " + command + " for word: " + parts[1]) ;
                             break ;
@@ -71,6 +76,9 @@ public class ClientHandler implements Runnable {
                     serverGUI.log("[Thread-" + threadId + "]" + " Failed to execute: " + command + " due to incomplete parameters.") ;
                     continue ;
                 }
+                catch( IllegalArgumentException e ){ // negative delay
+                    response = "Error: Invalid sleep duration." ;
+                }
                 
                 out.println(response);
             }
@@ -81,11 +89,20 @@ public class ClientHandler implements Runnable {
         finally {
             try{
                 client.close();
-                serverGUI.updateConnectionCount(-1) ;
             } 
             catch (IOException ioe) {
                 serverGUI.log("I/O error while closing client socket: " + ioe.getMessage()) ;
             }
+            serverGUI.removeClient(client) ;
+            serverGUI.updateConnectionCount(-1) ;
         }
+    }
+
+    // A word, meaning or delay that is only spaces is not a valid field
+    private boolean hasEmptyPart( String[] parts ){
+        for( String part : parts ){
+            if( part.trim().isEmpty() ) return true ;
+        } // for
+        return false ;
     }
 }
